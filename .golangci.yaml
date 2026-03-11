@@ -1,0 +1,87 @@
+version: "2"
+
+run:
+  timeout: 5m
+  relative-path-mode: gomod
+  skip-dirs:
+    - gen
+  
+
+linters:
+  enable:
+    - durationcheck
+    - errorlint
+    - goconst
+    - misspell
+    - nilerr
+    - paralleltest
+    - prealloc
+    - spancheck
+    - testifylint
+    - unconvert
+
+    - asasalint
+    - bidichk
+    - bodyclose
+    - contextcheck
+    - gocritic
+    - loggercheck
+    - musttag
+
+    - exhaustive
+    - asciicheck
+    - exhaustruct
+    - gosec
+    - unparam
+
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - errchkjson
+    - errname
+
+    - bodyclose
+    - noctx
+    - sqlclosecheck
+
+  gocritic:
+    enabled-tags:
+      - diagnostic
+      - style
+      - performance
+    disabled-checks:
+      - ifElseChain   # паттерн FSM статусов — цепочки if намеренны
+
+  gofmt:
+    simplify: true
+
+  goimports:
+    local-prefixes: github.com/mizmorr/task_system
+
+  gosec:
+    excludes:
+      - G115  # integer overflow при конвертации — sqlc-генерация
+
+  settings:
+    exhaustruct:
+      exclude:
+        - '.+/entity\..+$'
+
+issues:
+  exclude-dirs:
+    - internal/app/adapters/secondary/mysql/gen  # sqlc-генерация
+
+  exclude-files:
+    - ".*_mock\\.go"
+
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+  exclude-rules:
+    # в тестах допустимы непроверенные ошибки и небезопасные операции
+    - path: _test\.go
+      linters:
+        - errcheck
+        - gosec

@@ -1,0 +1,82 @@
+version: "3.9"
+
+services:
+  migrate:
+    image: migrate/migrate:latest
+    container_name: migrate
+    volumes:
+      - ../migrations:/migrations:ro
+    command: [
+      "-path=/migrations",
+      "-database=mysql://root:mysql@tcp(mysql:3306)/task_db?multiStatements=true",
+      "up"
+    ]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - appnet
+
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: go_app
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      # Database
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: mysql
+      DB_NAME: task_db
+
+      # Redis
+      REDIS_ADDR: redis:6379
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - appnet
+
+  mysql:
+    image: mysql:latest
+    container_name: mysqldb
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: mysql
+      MYSQL_DATABASE: task_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysqldata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pmysql"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - appnet
+
+  redis:
+    image: redis:8-alpine
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+    networks:
+      - appnet
+
+# Volumes for persistent storage
+volumes:
+  mysqldata:
+
+# Network
+networks:
+  appnet:
+    driver: bridge

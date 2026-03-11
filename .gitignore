@@ -1,0 +1,4 @@
+internal/app/adapters/secondary/mysql/gen
+!internal/httpapi/generate.go
+internal/httpapi/*
+bin/
